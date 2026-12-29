@@ -66,6 +66,7 @@ KNOWN_SITES: dict[str, Site] = {
     "vimeo.com": Site("Vimeo", "Vimeo"),
     "twitch.tv": Site("Twitch", "Twitch"),
 }
+DRM_DOMAINS = ("netflix.com", "primevideo.com", "music.apple.com", "tv.apple.com")
 DIRECT_FILE_EXTENSIONS = {
     ".7z", ".apk", ".bz2", ".csv", ".dmg", ".epub", ".flac", ".gif", ".gz",
     ".jpeg", ".jpg", ".json", ".m4a", ".mkv", ".mov", ".mp3", ".mp4", ".pdf",
@@ -82,6 +83,11 @@ def _site_for(url: str) -> Site:
     name = host.split(".")[0].replace("-", " ").title() if host else "Other site"
     folder = re.sub(r"[^A-Za-z0-9._ -]+", "", name).strip() or "Other"
     return Site(name, folder, recognized=False)
+
+
+def _host_matches(url: str, domains: tuple[str, ...]) -> bool:
+    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    return any(host == domain or host.endswith(f".{domain}") for domain in domains)
 
 
 def _valid_url(value: str) -> bool:
@@ -386,6 +392,12 @@ def _yt_dlp_command(
 
 def _run_download(url: str, mode: DownloadMode, playlist: bool, interactive: bool) -> int:
     site = _site_for(url)
+    if _host_matches(url, DRM_DOMAINS):
+        console.print("[red]SHAD cannot download from this DRM-protected service.[/]")
+        return 1
+    if _host_matches(url, ("spotify.com",)):
+        console.print("[yellow]Spotify links are not supported by SHAD. Use Spotify's own offline feature for authorized listening.[/]")
+        return 1
     destination = _download_dir(site)
     console.print(f"\n[bold #c4b5fd]{site.name}[/] [dim]→[/] {destination}")
 

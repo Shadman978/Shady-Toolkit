@@ -24,7 +24,16 @@ SHAD's link-first download flow was inspired by [Kagewerk Download](https://gith
 - Downloads are grouped in `~/Downloads/SHAD/<site>/`.
 - With `shad download` and no URL, SHAD opens its download menu. It can use a valid URL from the macOS clipboard or ask you to paste one.
 
-Supported sites depend on the installed downloader versions and each site's current behavior. The site name is detected for folder organization; the downloader reports when it cannot handle a link.
+### Site behavior
+
+| Site or link | SHAD behavior |
+| --- | --- |
+| YouTube and YouTube Music | Interactive video/audio choice and available quality list; `--best` skips the picker. |
+| Instagram, LinkedIn, Threads, X, Reddit, Facebook, TikTok, Pinterest, Bluesky, Vimeo, Twitch | No site-specific questions; asks `yt-dlp` for its best available media, then tries `gallery-dl` if needed. Actual support depends on the site and installed tool versions. |
+| Direct file links | Uses `aria2` for parallel transfer and resume when installed. |
+| Other sites | Tries `yt-dlp`, then `gallery-dl`. |
+| Spotify | Not supported. SHAD does not retrieve Spotify tracks through another service. |
+| Netflix, Prime Video, Apple TV, Apple Music | Rejected with a DRM-protected service message. |
 
 ## Requirements
 
