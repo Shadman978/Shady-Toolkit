@@ -2,6 +2,8 @@
 
 SHAD is a personal command-line toolkit for macOS. It starts with one clear command surface: run `shad` for the keyboard-driven dashboard, or use a direct command such as `shad download <link>`.
 
+![SHAD terminal dashboard](assets/shad-dashboard.png)
+
 The project is open source and designed for personal use first. New modules can grow behind the same top-level command without putting the application in shell startup files.
 
 ## Inspiration
