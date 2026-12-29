@@ -55,13 +55,16 @@ def history_path() -> Path:
     return data_dir() / "history.jsonl"
 
 
-def record_download(url: str, site: str, status: str, mode: str, destination: str) -> None:
+def record_download(
+    url: str, site: str, status: str, mode: str, destination: str, playlist: bool = False
+) -> None:
     row = {
         "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "url": url,
         "site": site,
         "status": status,
         "mode": mode,
+        "playlist": playlist,
         "destination": destination,
     }
     with history_path().open("a", encoding="utf-8") as output:

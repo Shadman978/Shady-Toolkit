@@ -473,6 +473,7 @@ def download_urls(
             "complete" if current == 0 else "failed",
             mode.value,
             str(_download_dir(site)),
+            playlist=playlist,
         )
         if current != 0:
             status = current

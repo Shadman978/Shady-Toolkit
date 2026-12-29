@@ -139,7 +139,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if not failed:
                     console.print("[green]No failed downloads to retry.[/]")
                     return 0
-                return download_urls([row["url"] for row in failed], interactive=sys.stdin.isatty())
+                if sys.stdin.isatty() and not questionary.confirm(
+                    f"Retry {len(failed)} failed download(s)?", default=True, style=STYLE
+                ).ask():
+                    return 1
+                result = 0
+                for row in failed:
+                    try:
+                        previous_mode = DownloadMode(row.get("mode", "auto"))
+                    except ValueError:
+                        previous_mode = DownloadMode.AUTO
+                    current = download_urls(
+                        [row["url"]],
+                        mode=previous_mode,
+                        playlist=bool(row.get("playlist", False)),
+                        interactive=sys.stdin.isatty(),
+                    )
+                    if current != 0:
+                        result = current
+                return result
             show_history(args.limit)
             return 0
         if args.command == "config":
