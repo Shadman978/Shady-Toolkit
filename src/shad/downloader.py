@@ -21,6 +21,7 @@ from rich.progress import BarColumn, DownloadColumn, Progress, SpinnerColumn, Te
 from rich.table import Table
 
 from shad.ui import STYLE, console
+from shad.settings import download_root, load_settings, record_download
 
 
 class DownloadMode(str, Enum):
@@ -250,7 +251,7 @@ def _pick_youtube_format(url: str, mode: DownloadMode, playlist: bool) -> Format
 
 
 def _download_dir(site: Site) -> Path:
-    path = Path.home() / "Downloads" / "SHAD" / site.folder
+    path = download_root() / site.folder
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -376,7 +377,7 @@ def _yt_dlp_command(
         else:
             command += ["--format", f"{selected.format_id}+bestaudio/best"]
     elif actual_mode == DownloadMode.AUDIO:
-        command += ["--extract-audio", "--audio-format", "best"]
+        command += ["--extract-audio", "--audio-format", str(load_settings()["audio_format"])]
     elif actual_mode in {DownloadMode.VIDEO, DownloadMode.BEST}:
         command += ["--format", "bestvideo+bestaudio/best"]
     command.append(url)
@@ -395,7 +396,13 @@ def _run_download(url: str, mode: DownloadMode, playlist: bool, interactive: boo
     selected: FormatChoice | None = None
     effective_mode = mode
     if site.youtube and interactive and mode == DownloadMode.AUTO:
-        effective_mode = _pick_youtube_mode()
+        preferred = load_settings()["youtube_default"]
+        preferred_modes = {
+            "video": DownloadMode.VIDEO,
+            "audio": DownloadMode.AUDIO,
+            "best": DownloadMode.BEST,
+        }
+        effective_mode = preferred_modes[preferred] if preferred in preferred_modes else _pick_youtube_mode()
     if site.youtube and interactive and effective_mode in {DownloadMode.AUDIO, DownloadMode.VIDEO}:
         selected = _pick_youtube_format(url, effective_mode, playlist)
 
@@ -447,13 +454,26 @@ def download_urls(
         console.print("[red]No valid http(s) link provided.[/]")
         return 2
 
+    if len(resolved) > 1 and interactive:
+        console.print(f"[bold]Queue ready:[/] {len(resolved)} links, processed in order.")
+        if not questionary.confirm("Start this download queue?", default=True, style=STYLE).ask():
+            return 1
+
     status = 0
     for url in resolved:
         if not _valid_url(url):
             console.print(f"[red]Skipping invalid link:[/] {url}")
             status = 2
             continue
+        site = _site_for(url)
         current = _run_download(url, mode, playlist, interactive)
+        record_download(
+            url,
+            site.name,
+            "complete" if current == 0 else "failed",
+            mode.value,
+            str(_download_dir(site)),
+        )
         if current != 0:
             status = current
     return status
