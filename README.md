@@ -13,7 +13,11 @@ SHAD's link-first download flow was inspired by [Kagewerk Download](https://gith
 ## Current features
 
 - `shad` opens the main terminal menu.
+- `shad doctor` checks Python and the downloader tools, with install guidance for missing requirements.
+- `shad config` saves your download folder, audio format, and default YouTube flow.
 - `shad download <link>` detects the site from the URL and starts the download.
+- Multiple links can be passed to `shad download` to build a sequential queue; interactive queues ask before starting.
+- `shad history` shows recent results, and `shad history --retry-failed` retries failed entries.
 - YouTube and YouTube Music offer a video or audio choice, then list available quality options and approximate sizes.
 - Direct file links use `aria2` for parallel transfers and resume support when it is installed; otherwise SHAD streams the file with a progress bar.
 - Other links go through `yt-dlp`; if that cannot handle the link, SHAD tries `gallery-dl` when it is installed.
@@ -47,7 +51,7 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-For a system-wide install on macOS, run the installer from the repository. It installs SHAD under `/usr/local/lib/shad` and adds the `shad` command to `/usr/local/bin`:
+For a system-wide install on macOS, run the installer from the repository. It installs SHAD under the detected Homebrew prefix (or `/usr/local`) and adds `shad` to that prefix's `bin` directory:
 
 ```sh
 ./install.sh
@@ -69,7 +73,6 @@ Quote URLs in the shell. Characters like `&` have special meaning to zsh and bas
 
 - Source code lives in `src/shad/` and the installed command is declared in `pyproject.toml`.
 - The downloader invokes the user's installed `yt-dlp` and `gallery-dl` binaries directly; it does not install or update those tools.
-- The dashboard already reserves places for system, network, file, and developer modules. Those sections will become useful as they are implemented.
 
 ## License
 
